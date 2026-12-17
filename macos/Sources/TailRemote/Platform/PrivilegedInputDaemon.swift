@@ -32,28 +32,31 @@ enum PrivilegedDaemonService {
 
     private static let fingerprintKey = "DaemonBinaryFingerprint"
 
-    /// cdhash of the running app's signature; changes with every rebuild / re-sign.
+    /// Designated requirement of the running app (bundle id + signing certificate).
+    /// Stays the same across rebuilds signed with the same certificate, so routine
+    /// updates never re-register the daemon (which would need approval again).
     private static func currentFingerprint() -> String? {
         var code: SecCode?
         guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return nil }
         var staticCode: SecStaticCode?
         guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
-        var info: CFDictionary?
-        guard SecCodeCopySigningInformation(staticCode, [], &info) == errSecSuccess,
-              let dict = info as? [String: Any],
-              let hash = dict[kSecCodeInfoUnique as String] as? Data else { return nil }
-        return hash.map { String(format: "%02x", $0) }.joined()
+        var req: SecRequirement?
+        guard SecCodeCopyDesignatedRequirement(staticCode, [], &req) == errSecSuccess, let req else { return nil }
+        var text: CFString?
+        guard SecRequirementCopyString(req, [], &text) == errSecSuccess, let text else { return nil }
+        return "dr:" + (text as String)
     }
 
-    /// The root daemon keeps running the binary it was started from and only trusts clients
-    /// with that binary's designated requirement. After the app is rebuilt or re-signed the
-    /// stale daemon rejects every lock-screen keystroke, so restart it on the new binary.
+    /// The root daemon only trusts clients with its own designated requirement. When the
+    /// signing identity changes (e.g. official build -> local build) the stale daemon rejects
+    /// every lock-screen keystroke, so re-register it on the new binary.
     static func refreshIfStale() {
         guard let fp = currentFingerprint() else { return }
         let defaults = UserDefaults.standard
         let previous = defaults.string(forKey: fingerprintKey)
         guard previous != fp else { return }
-        guard isEnabled else {
+        // Older builds stored a per-build cdhash; migrate without re-registering.
+        guard isEnabled, previous?.hasPrefix("dr:") ?? true else {
             defaults.set(fp, forKey: fingerprintKey)
             return
         }
