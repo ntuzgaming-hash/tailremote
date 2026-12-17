@@ -271,7 +271,7 @@ final class MediaCapture: NSObject, SCStreamOutput, SCStreamDelegate {
         guard let display = content.displays.first(where: { $0.displayID == displayID }) else {
             throw MediaError("The selected display is no longer available.")
         }
-        let filter = SCContentFilter(display: display, excludingWindows: [])
+        let filter = SCContentFilter(display: display, excludingWindows: PrivacyScreen.excludedWindows(in: content))
         let (pixelWidth, pixelHeight) = Self.pixelSize(for: display, filter: filter, displayID: displayID)
         let config = SCStreamConfiguration()
         nativePixelSize = (pixelWidth, pixelHeight)
@@ -375,7 +375,7 @@ final class MediaCapture: NSObject, SCStreamOutput, SCStreamDelegate {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         try Task.checkCancellation()
         guard let display = content.displays.first(where: { $0.displayID == displayID }) else { return }
-        let filter = SCContentFilter(display: display, excludingWindows: [])
+        let filter = SCContentFilter(display: display, excludingWindows: PrivacyScreen.excludedWindows(in: content))
         let (pixelWidth, pixelHeight) = Self.pixelSize(for: display, filter: filter, displayID: displayID)
         nativePixelSize = (pixelWidth, pixelHeight)
         applyFittedSize(to: config)
@@ -390,7 +390,7 @@ final class MediaCapture: NSObject, SCStreamOutput, SCStreamDelegate {
         guard let display = content.displays.first(where: { $0.displayID == newDisplayID }) else {
             throw MediaError("Display not found.")
         }
-        let filter = SCContentFilter(display: display, excludingWindows: [])
+        let filter = SCContentFilter(display: display, excludingWindows: PrivacyScreen.excludedWindows(in: content))
         let (pixelWidth, pixelHeight) = Self.pixelSize(for: display, filter: filter, displayID: newDisplayID)
         let prevDisplayID = self.displayID
         let prevNativeSize = self.nativePixelSize

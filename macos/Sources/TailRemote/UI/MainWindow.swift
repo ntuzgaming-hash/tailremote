@@ -52,6 +52,7 @@ final class HubViewController: NSViewController {
     private var lastFooterLanguageCode: String?
     private var lastFooterAppVersion: String?
     private let displayErrorLabel = HubTheme.makeLabel("", size: 12, color: .systemRed)
+    private let privacyScreenCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let remoteUnlockCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let launchAtLoginCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
 
@@ -197,7 +198,7 @@ final class HubViewController: NSViewController {
 
         displayErrorLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        for (cb, action) in [(remoteUnlockCheckbox, #selector(toggleRemoteUnlock(_:))), (launchAtLoginCheckbox, #selector(toggleLaunchAtLogin(_:)))] {
+        for (cb, action) in [(privacyScreenCheckbox, #selector(togglePrivacyScreen(_:))), (remoteUnlockCheckbox, #selector(toggleRemoteUnlock(_:))), (launchAtLoginCheckbox, #selector(toggleLaunchAtLogin(_:)))] {
             cb.target = self
             cb.action = action
             cb.translatesAutoresizingMaskIntoConstraints = false
@@ -208,6 +209,7 @@ final class HubViewController: NSViewController {
             footerUpdateBox,
             displayErrorLabel,
             HubTheme.makeSpacer(),
+            privacyScreenCheckbox,
             remoteUnlockCheckbox,
             launchAtLoginCheckbox
         ], orientation: .horizontal, alignment: .centerY, spacing: 12)
@@ -352,6 +354,10 @@ final class HubViewController: NSViewController {
             .font: NSFont.systemFont(ofSize: 12.5),
             .foregroundColor: NSColor.secondaryLabelColor
         ]
+        privacyScreenCheckbox.attributedTitle = NSAttributedString(string: lang.t("footer.privacyScreen"), attributes: checkboxAttrs)
+        privacyScreenCheckbox.state = PrivacyScreen.shared.isEnabled ? .on : .off
+        privacyScreenCheckbox.toolTip = lang.t("footer.privacyScreenHelp")
+
         remoteUnlockCheckbox.attributedTitle = NSAttributedString(string: lang.t("footer.remoteUnlock"), attributes: checkboxAttrs)
         remoteUnlockCheckbox.state = state.lockScreenAccess ? .on : .off
         remoteUnlockCheckbox.toolTip = lang.t("footer.remoteUnlockHelp")
@@ -565,6 +571,10 @@ final class HubViewController: NSViewController {
         ]
         let prefix = map[AppLanguage.shared.resolvedCode] ?? ""
         return URL(string: "https://tailremote.com\(prefix)/docs#troubleshooting")!
+    }
+
+    @objc private func togglePrivacyScreen(_ sender: NSButton) {
+        PrivacyScreen.shared.isEnabled = sender.state == .on
     }
 
     @objc private func toggleRemoteUnlock(_ sender: NSButton) {

@@ -331,7 +331,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(withTitle: updateTitle, action: #selector(checkForUpdates), keyEquivalent: "").target = self
         }
         menu.addItem(.separator())
+        let privacy = NSMenuItem(title: AppLanguage.t("footer.privacyScreen"), action: #selector(togglePrivacyScreen), keyEquivalent: "")
+        privacy.target = self
+        privacy.state = PrivacyScreen.shared.isEnabled ? .on : .off
+        menu.addItem(privacy)
+        menu.addItem(.separator())
         menu.addItem(withTitle: AppLanguage.t("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    }
+
+    @objc private func togglePrivacyScreen() {
+        PrivacyScreen.shared.isEnabled.toggle()
     }
 
     @objc private func checkForUpdates() {

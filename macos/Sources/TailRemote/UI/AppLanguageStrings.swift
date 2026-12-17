@@ -104,6 +104,8 @@ extension AppLanguage {
     time.minAgo
     time.hourAgo
     time.dayAgo
+    footer.privacyScreen
+    footer.privacyScreenHelp
     """
 
     private static let rawTables: [(String, String)] = [
@@ -175,6 +177,8 @@ extension AppLanguage {
         {n}m ago
         {n}h ago
         {n}d ago
+        Black Screen
+        Black out this Mac's displays while a viewer is connected (the viewer still sees the desktop)
         """),
         ("zh-Hans", """
         TailRemote · 仅本地
@@ -244,6 +248,8 @@ extension AppLanguage {
         {n} 分钟前
         {n} 小时前
         {n} 天前
+        黑屏
+        远程连接时本机所有显示器黑屏，远程画面不受影响
         """),
         ("zh-Hant", """
         TailRemote · 僅本機
@@ -313,6 +319,8 @@ extension AppLanguage {
         {n} 分鐘前
         {n} 小時前
         {n} 天前
+        黑屏
+        遠端連線時本機所有顯示器黑屏，遠端畫面不受影響
         """),
         ("ja", """
         TailRemote · ローカル
@@ -382,6 +390,8 @@ extension AppLanguage {
         {n}分前
         {n}時間前
         {n}日前
+        ブラック画面
+        接続中はこの Mac の画面を黒くします（リモート側には通常どおり表示）
         """),
         ("ko", """
         TailRemote · 로컬
@@ -451,6 +461,8 @@ extension AppLanguage {
         {n}분 전
         {n}시간 전
         {n}일 전
+        검은 화면
+        원격 연결 중 이 Mac의 화면을 검게 가립니다(원격 화면은 정상 표시)
         """),
         ("de", """
         TailRemote · Lokal
@@ -520,6 +532,8 @@ extension AppLanguage {
         vor {n} Min.
         vor {n} Std.
         vor {n} T.
+        Schwarzer Bildschirm
+        Bildschirme dieses Macs während einer Verbindung schwärzen (der Betrachter sieht den Desktop weiterhin)
         """),
         ("fr", """
         TailRemote · Local
@@ -589,6 +603,8 @@ extension AppLanguage {
         il y a {n} min
         il y a {n} h
         il y a {n} j
+        Écran noir
+        Masquer les écrans de ce Mac pendant une connexion (le client voit toujours le bureau)
         """),
         ("es", """
         TailRemote · Local
@@ -658,6 +674,8 @@ extension AppLanguage {
         hace {n} min
         hace {n} h
         hace {n} d
+        Pantalla negra
+        Oscurecer las pantallas de este Mac durante una conexión (el visor sigue viendo el escritorio)
         """),
         ("pt", """
         TailRemote · Local
@@ -727,6 +745,8 @@ extension AppLanguage {
         há {n} min
         há {n} h
         há {n} d
+        Tela preta
+        Escurecer as telas deste Mac durante uma conexão (o visualizador continua vendo a área de trabalho)
         """),
     ]
 }

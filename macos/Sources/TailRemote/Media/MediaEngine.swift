@@ -98,6 +98,10 @@ final class MediaEngine {
 
     private func updateActivity() {
         PlatformPower.setSessionActive(!sessions.isEmpty)
+        if PrivacyScreen.shared.onWindowsChanged == nil {
+            PrivacyScreen.shared.onWindowsChanged = { [weak self] in self?.scheduleCaptureRestart() }
+        }
+        PrivacyScreen.shared.setSessionActive(!sessions.isEmpty)
         onSessionCountChanged?(sessions.count)
         if sessions.isEmpty {
             stopDisplayObservers()
