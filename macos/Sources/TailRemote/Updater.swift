@@ -101,7 +101,11 @@ final class AppUpdater {
         return nil
     }
 
+    static let updatesDisabled = true
+
     func startAutomaticChecks() {
+        // Privacy-screen build: never auto-update (would replace this build and its signature).
+        if Self.updatesDisabled { return }
         guard periodicTimer == nil else { return }
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(deadline: .now() + .seconds(6), repeating: .seconds(24 * 60 * 60), leeway: .seconds(60))
@@ -122,6 +126,8 @@ final class AppUpdater {
         showAlerts: Bool = true,
         completion: (@MainActor (String?) -> Void)? = nil
     ) {
+        // Privacy-screen build: updates disabled.
+        if Self.updatesDisabled { completion?(nil); return }
         switch state {
         case .checking, .downloading, .verifying, .installing:
             completion?(nil)
