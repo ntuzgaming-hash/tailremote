@@ -29,6 +29,48 @@ enum PrivilegedDaemonService {
             try service.unregister()
         }
     }
+
+    private static let fingerprintKey = "DaemonBinaryFingerprint"
+
+    /// cdhash of the running app's signature; changes with every rebuild / re-sign.
+    private static func currentFingerprint() -> String? {
+        var code: SecCode?
+        guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return nil }
+        var staticCode: SecStaticCode?
+        guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
+        var info: CFDictionary?
+        guard SecCodeCopySigningInformation(staticCode, [], &info) == errSecSuccess,
+              let dict = info as? [String: Any],
+              let hash = dict[kSecCodeInfoUnique as String] as? Data else { return nil }
+        return hash.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// The root daemon keeps running the binary it was started from and only trusts clients
+    /// with that binary's designated requirement. After the app is rebuilt or re-signed the
+    /// stale daemon rejects every lock-screen keystroke, so restart it on the new binary.
+    static func refreshIfStale() {
+        guard let fp = currentFingerprint() else { return }
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: fingerprintKey)
+        guard previous != fp else { return }
+        guard isEnabled else {
+            defaults.set(fp, forKey: fingerprintKey)
+            return
+        }
+        NSLog("TailRemote daemon: app binary changed, re-registering lock-screen daemon")
+        Task { @MainActor in
+            do {
+                try await service.unregister()
+                try service.register()
+                if service.status == .requiresApproval {
+                    SMAppService.openSystemSettingsLoginItems()
+                }
+                defaults.set(fp, forKey: fingerprintKey)
+            } catch {
+                NSLog("TailRemote daemon refresh: %@", error.localizedDescription)
+            }
+        }
+    }
 }
 
 /// Client that forwards input events to the root LaunchDaemon.

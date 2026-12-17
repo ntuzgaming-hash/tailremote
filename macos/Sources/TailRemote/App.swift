@@ -63,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
 
         let defaults = UserDefaults.standard
+        if !uiTestMode { PrivilegedDaemonService.refreshIfStale() }
         if !uiTestMode && !defaults.bool(forKey: "ConfiguredLoginItem") {
             let loginItem = SMAppService.mainApp
             do {
